@@ -145,7 +145,9 @@ function checkBaseUrl(raw: string): string {
   if (url.pathname !== "/" || url.search !== "" || url.hash !== "" || /[?#]/.test(raw)) {
     throw new ConfigurationError({ message: "baseUrl must not have a path, query or fragment." });
   }
-  return raw.replace(/\/+$/, "");
+  let end = raw.length;
+  while (end > 0 && raw.charCodeAt(end - 1) === 0x2f) end -= 1;
+  return raw.slice(0, end);
 }
 
 function isBrowser(): boolean {

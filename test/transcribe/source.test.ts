@@ -78,7 +78,9 @@ describe("random-access sources", () => {
   });
 
   it("refuses a directory", async () => {
-    await expect(openSource(tmpdir())).rejects.toBeInstanceOf(PreflightError);
+    await expect(openSource(await mkdtemp(join(tmpdir(), "hs-dir-")))).rejects.toBeInstanceOf(
+      PreflightError,
+    );
   });
 
   it.each([

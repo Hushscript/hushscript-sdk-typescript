@@ -24,7 +24,7 @@ file from this repository byte for byte.
 | `.github/dependabot.yml`                                        | adapt         | The language ecosystem (`npm`, `pip` or `uv`, `gomod`, `composer`); keep `docker` on `/docker` and `github-actions`. Keep the 7-day cooldown and the `chore` commit prefix. |
 | `release-please-config.json`, `.release-please-manifest.json`   | adapt         | `release-type`, `package-name`. Set `initial-version` to `1.0.0`. Manifest starts at `0.0.0`; the first release becomes `1.0.0`, and a breaking spec sync bumps the major.  |
 | `docker/dev.Dockerfile`                                         | adapt         | The `base` image, the `deps` install command, the version stages and the `proddeps` stage; see "Dockerfile".                                                                |
-| `docker/typos.Dockerfile`                                       | copy          | Nothing.                                                                                                                                                                    |
+| `docker/typos.Dockerfile`, `docker/typos-requirements.txt`      | copy          | Nothing.                                                                                                                                                                    |
 | `compose.yaml`                                                  | adapt         | Service commands, the `x-scratch` tmpfs list, the `regen` bind mounts. Structure, hardening and the `mock` service are copied.                                              |
 | `justfile`                                                      | adapt         | Recipe bodies for `test`, `mutation`, `lint`, `build`, `regen`; the image table. Recipe names and arguments are fixed by spec 13.1.                                         |
 | `.hadolint.yaml`, `zizmor.yml`, `_typos.toml`, `.gitleaks.toml` | copy          | `_typos.toml` and `.gitleaks.toml` paths follow the repo layout.                                                                                                            |
@@ -92,7 +92,7 @@ conformance on floor and latest, then examples and build on the floor. With an a
 everything on that one version, which is what the CI matrix passes.
 
 Tool images other than the dev image (hadolint, actionlint, zizmor, gitleaks, typos,
-Bun, Deno) are `docker run` calls from the justfile, pinned by digest, with the sandbox flags
+Bun, Deno) are `docker run` calls from the justfile, pinned by digest (typos is installed from a hash-pinned requirements file), with the sandbox flags
 `--rm --init --label sdk.test=1 --cap-drop ALL --read-only --security-opt no-new-privileges
 --pids-limit 512 --memory 4g --tmpfs /tmp --network none`. `just lint` also runs one step with network
 access: the dependency audit (`npm audit --omit=dev --audit-level=high` and `npm audit signatures`,
