@@ -343,10 +343,10 @@ describe("probe parser boundary contracts", () => {
     return {
       format: { trackInfo: [], tagTypes: [], ...format },
       native: {},
+      nativeTyped: {},
       common: {
-        track: { no: null, of: null },
-        disk: { no: null, of: null },
-        movementIndex: { no: null, of: null },
+        getArtist: () => undefined,
+        getArtists: () => undefined,
       },
       quality: { warnings: [] },
     };
@@ -637,10 +637,10 @@ describe("probe cancellation windows", () => {
     return {
       format: { trackInfo: [], tagTypes: [], ...format },
       native: {},
+      nativeTyped: {},
       common: {
-        track: { no: null, of: null },
-        disk: { no: null, of: null },
-        movementIndex: { no: null, of: null },
+        getArtist: () => undefined,
+        getArtists: () => undefined,
       },
       quality: { warnings: [] },
     };
