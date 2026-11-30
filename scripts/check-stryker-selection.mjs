@@ -48,7 +48,7 @@ function checkPatchStates() {
   mkdirSync(join(fixture, "vitest"));
   const runnerPackage = join(runnerRoot, "package.json");
   writeFileSync(runnerPackage, '{"version":"10.1.1"}');
-  writeFileSync(join(fixture, "vitest/package.json"), '{"version":"5.0.5"}');
+  writeFileSync(join(fixture, "vitest/package.json"), '{"version":"5.1.2"}');
   const files = ["vitest-test-runner.js"];
   const patched = files.map((file) =>
     readFileSync(join(modules, "@stryker-mutator/vitest-runner/dist/src", file), "utf8"),
@@ -116,8 +116,8 @@ function checkPatchStates() {
   rejectWithoutWrites(/Expected @stryker-mutator\/vitest-runner@10\.1\.1/);
   writeFileSync(runnerPackage, '{"version":"10.1.1"}');
   writeFileSync(join(fixture, "vitest/package.json"), '{"version":"5.0.4"}');
-  rejectWithoutWrites(/Expected vitest@5\.0\.5/);
-  writeFileSync(join(fixture, "vitest/package.json"), '{"version":"5.0.5"}');
+  rejectWithoutWrites(/Expected vitest@5\.1\.2/);
+  writeFileSync(join(fixture, "vitest/package.json"), '{"version":"5.1.2"}');
   seed(original.map((source) => `${source}\n`));
   rejectWithoutWrites(/Unexpected original hash/);
   seed(
