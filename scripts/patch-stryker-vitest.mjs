@@ -60,4 +60,4 @@ const pending = patches.map(([file, expectedHash, replacements]) => {
 for (const { path, patched, changed } of pending) {
   if (changed) writeFileSync(path, patched);
 }
-console.log("Pinned Stryker 10.1.1 / Vitest 5.0.5 selection patch verified");
+console.log("Pinned Stryker 10.1.1 / Vitest 5.1.2 selection patch verified");
