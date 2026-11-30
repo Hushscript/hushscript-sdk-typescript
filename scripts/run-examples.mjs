@@ -1,13 +1,23 @@
 // Runs every file in examples/ against the conformance mock this container shares a network with.
 // Each example gets a fresh mock scenario, a sample recording and the arguments it documents.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync, writeFileSync, copyFileSync } from "node:fs";
+import {
+  copyFileSync,
+  createWriteStream,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 
 const baseUrl = process.env["HUSHSCRIPT_BASE_URL"] ?? "http://127.0.0.1:4010";
 // A made-up token: the mock accepts any bearer that starts with "hsr".
 const token = `hsr1:eu:pat.${"0".repeat(32)}.${"0".repeat(64)}`;
-const work = "/tmp/examples";
+const work = mkdtempSync(join(tmpdir(), "examples-"));
 
 /** @param {string} path @param {unknown} [body] */
 async function mock(path, body) {
@@ -24,7 +34,11 @@ async function mock(path, body) {
 mkdirSync(join(work, "recordings"), { recursive: true });
 const sample = join(work, "sample.mp3");
 const download = await mock("/__files/fixtures/media/cbr-20s.mp3");
-writeFileSync(sample, new Uint8Array(await download.arrayBuffer()));
+if (download.body === null) throw new Error("the sample recording came back without a body");
+await pipeline(
+  Readable.fromWeb(/** @type {import("node:stream/web").ReadableStream} */ (download.body)),
+  createWriteStream(sample, { flags: "wx" }),
+);
 copyFileSync(sample, join(work, "recordings", "one.mp3"));
 copyFileSync(sample, join(work, "recordings", "two.mp3"));
 
@@ -117,4 +131,5 @@ for (const [slug, mayHaveCharged] of purchaseFailures) {
     failed = true;
   }
 }
+rmSync(work, { recursive: true, force: true });
 process.exitCode = failed ? 1 : 0;
