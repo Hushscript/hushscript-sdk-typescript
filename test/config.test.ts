@@ -145,6 +145,19 @@ describe("baseUrl", () => {
     ).toBe("https://example.org");
   });
 
+  it("refuses a very long run of trailing slashes quickly, and strips none past the first", () => {
+    const run = "/".repeat(200_000);
+    const started = performance.now();
+    const error = failure(() =>
+      resolveConfig({ token: TOKEN, baseUrl: `https://example.org${run}` }, { env: NO_ENV }),
+    );
+    expect(error.message).toBe("baseUrl must not have a path, query or fragment.");
+    expect(
+      resolveConfig({ token: TOKEN, baseUrl: `http://127.0.0.1:4010/` }, { env: NO_ENV }).baseUrl,
+    ).toBe("http://127.0.0.1:4010");
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
   it("reads HUSHSCRIPT_BASE_URL and lets the option win", () => {
     const env = { HUSHSCRIPT_BASE_URL: "https://env.example.org" };
     expect(resolveConfig({ token: TOKEN }, { env }).baseUrl).toBe("https://env.example.org");
