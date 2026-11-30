@@ -8,6 +8,7 @@
 import { execFileSync } from "node:child_process";
 import {
   appendFileSync,
+  constants,
   copyFileSync,
   createWriteStream,
   mkdtempSync,
@@ -16,7 +17,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
@@ -187,53 +188,54 @@ async function loadHints() {
 }
 
 /**
- * Saves the spec's own bytes to `target`, so key order and formatting survive and the regen diff stays
- * reviewable. A download is streamed into a private scratch directory first, so a failed one leaves
- * `target` as it was.
+ * Puts the spec's own bytes at `target` (key order and formatting survive, so the regen diff stays
+ * reviewable), with a trailing newline. A download is streamed to disk, never held in memory.
  * @param {string} source
  * @param {string} target
  * @returns {Promise<void>}
  */
-async function saveSpec(source, target) {
+async function fetchSpec(source, target) {
   if (!/^https?:\/\//.test(source)) {
-    if (resolve(source) !== target) copyFileSync(source, target);
+    copyFileSync(source, target, constants.COPYFILE_EXCL);
     return;
   }
   const response = await fetchOk(source);
   if (response.body === null) throw new Error(`GET ${source} answered without a body`);
-  const scratch = mkdtempSync(join(tmpdir(), "generate-"));
-  try {
-    const download = join(scratch, "openapi.json");
-    await pipeline(
-      Readable.fromWeb(/** @type {import("node:stream/web").ReadableStream} */ (response.body)),
-      createWriteStream(download, { flags: "wx" }),
-    );
-    copyFileSync(download, target);
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
+  await pipeline(
+    Readable.fromWeb(/** @type {import("node:stream/web").ReadableStream} */ (response.body)),
+    createWriteStream(target, { flags: "wx" }),
+  );
 }
 
 /** @param {string | undefined} source */
 export async function generate(source = DEFAULT_SPEC) {
   const specPath = rootPath("openapi.json");
-  await saveSpec(source, specPath);
-  const specText = readFileSync(specPath, "utf8");
-  if (!specText.endsWith("\n")) appendFileSync(specPath, "\n");
-  const spec = parseJson(specText);
-  const hints = await loadHints();
-  const catalog = emitCatalog(spec);
-  const scopes = emitScopes(spec);
-  const hintsTable = emitHints(hints);
+  // Everything runs against a scratch copy; the committed openapi.json is replaced last, so any
+  // failure before then leaves it as it was.
+  const scratch = mkdtempSync(join(tmpdir(), "generate-"));
+  try {
+    const scratchSpec = join(scratch, "openapi.json");
+    await fetchSpec(source, scratchSpec);
+    const specText = readFileSync(scratchSpec, "utf8");
+    if (!specText.endsWith("\n")) appendFileSync(scratchSpec, "\n");
+    const spec = parseJson(specText);
+    const hints = await loadHints();
+    const catalog = emitCatalog(spec);
+    const scopes = emitScopes(spec);
+    const hintsTable = emitHints(hints);
 
-  execFileSync(
-    rootPath("node_modules/.bin/openapi-typescript"),
-    ["openapi.json", "-o", "src/generated/schema.d.ts"],
-    { cwd: rootPath("."), stdio: "inherit" },
-  );
-  writeFileSync(rootPath("src/generated/catalog.ts"), catalog);
-  writeFileSync(rootPath("src/generated/scopes.ts"), scopes);
-  writeFileSync(rootPath("src/generated/hints.ts"), hintsTable);
+    execFileSync(
+      rootPath("node_modules/.bin/openapi-typescript"),
+      [scratchSpec, "-o", "src/generated/schema.d.ts"],
+      { cwd: rootPath("."), stdio: "inherit" },
+    );
+    writeFileSync(rootPath("src/generated/catalog.ts"), catalog);
+    writeFileSync(rootPath("src/generated/scopes.ts"), scopes);
+    writeFileSync(rootPath("src/generated/hints.ts"), hintsTable);
+    copyFileSync(scratchSpec, specPath);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
