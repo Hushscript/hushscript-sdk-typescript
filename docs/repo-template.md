@@ -256,19 +256,19 @@ default token would not start `publish.yml`, and a missing secret should fail lo
 
 Reuse these SHAs; refresh them with Dependabot.
 
-| Action                             | SHA                                        | Version |
-| ---------------------------------- | ------------------------------------------ | ------- |
-| `actions/checkout`                 | `3d3c42e5aac5ba805825da76410c181273ba90b1` | v7.0.1  |
-| `actions/setup-node`               | `949feb2413d6458794dcd2491c4babbbce0c15c1` | v7.1.0  |
-| `actions/upload-artifact`          | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | v7.0.2  |
-| `actions/attest-build-provenance`  | `4d101475d8b20a2381f78447822ac1eab6504dd8` | v4.2.2  |
-| `actions/dependency-review-action` | `a1d282b36b6f3519aa1f3fc636f609c47dddb294` | v5.0.0  |
-| `step-security/harden-runner`      | `46b06cea07f9e64621fdf066ba77ac6915163d43` | v2.22.3 |
-| `taiki-e/install-action`           | `cfdb7ed4ccc7c7dce37759eae89dc5674b469b39` | v2.90.3 |
-| `github/codeql-action`             | `9b3254085494b55a0f7c4c2b3d2d52cc712ce370` | v4.39.1 |
-| `ossf/scorecard-action`            | `fa7117db83c52d787ae5a89f350999701505d78e` | v2.5.0  |
-| `googleapis/release-please-action` | `45996ed1f6d02564a971a2fa1b5860e934307cf7` | v5.0.0  |
-| `actions/create-github-app-token`  | `64ab729a6294000f5aa4a4bc0b73d1f32bc45510` | v3.3.0  |
+| Action                             | SHA                                        | Version  |
+| ---------------------------------- | ------------------------------------------ | -------- |
+| `actions/checkout`                 | `3d3c42e5aac5ba805825da76410c181273ba90b1` | v7.0.1   |
+| `actions/setup-node`               | `949feb2413d6458794dcd2491c4babbbce0c15c1` | v7.1.0   |
+| `actions/upload-artifact`          | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | v7.0.2   |
+| `actions/attest-build-provenance`  | `4d101475d8b20a2381f78447822ac1eab6504dd8` | v4.2.2   |
+| `actions/dependency-review-action` | `bbc44d14a204704ccc493733616cd1e93a0321ec` | v5.0.1   |
+| `step-security/harden-runner`      | `aebdcf6156ab6691adf63218240e476564a1ed4c` | v2.23.0  |
+| `taiki-e/install-action`           | `073e1fd0bc889c9aee68dbaaa927cde1b5653a83` | v2.90.11 |
+| `github/codeql-action`             | `915412ff23e8b7659517e607487dbeae018f2934` | v4.39.5  |
+| `ossf/scorecard-action`            | `23f22cd43608bae7a1f1fa2603d7314dee9538a5` | v2.6.0   |
+| `googleapis/release-please-action` | `45996ed1f6d02564a971a2fa1b5860e934307cf7` | v5.0.0   |
+| `actions/create-github-app-token`  | `f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc` | v3.4.0   |
 
 Tool images are listed with their digests at the top of this repository's `justfile`.
 

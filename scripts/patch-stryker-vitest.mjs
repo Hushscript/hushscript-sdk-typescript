@@ -6,7 +6,7 @@ const root = resolve(process.argv[2] ?? "node_modules");
 /** @type {[string, string][]} */
 const versions = [
   ["@stryker-mutator/vitest-runner", "10.1.1"],
-  ["vitest", "5.0.5"],
+  ["vitest", "5.1.2"],
 ];
 for (const [name, version] of versions) {
   /** @type {unknown} */
