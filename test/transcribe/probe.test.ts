@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers";
@@ -261,7 +261,7 @@ describe("probeDuration", () => {
     const directory = await mkdtemp(join(tmpdir(), "hs-probe-"));
     try {
       const path = join(directory, "really-opus.mp3");
-      await writeFile(path, opus);
+      await copyFile(await fixturePath("opus-20s.opus"), path);
       const sources = [
         await openSource(path),
         await openSource(new Blob([opus], { type: "audio/mpeg" })),
