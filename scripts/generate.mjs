@@ -6,8 +6,21 @@
 // hints.json comes from $CONFORMANCE_DIR/hints.json when set, otherwise from the conformance repo
 // at the tag or commit in package.json `config.conformanceRef`.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  copyFileSync,
+  createWriteStream,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
+import pkg from "../package.json" with { type: "json" };
 
 const DEFAULT_SPEC = "https://api.hushscript.com/openapi.json";
 const HTTP_METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
@@ -138,12 +151,20 @@ ${lines.join("\n")}
 
 /**
  * @param {string} url
+ * @returns {Promise<Response>}
+ */
+async function fetchOk(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  if (!response.ok) throw new Error(`GET ${url} answered ${String(response.status)}`);
+  return response;
+}
+
+/**
+ * @param {string} url
  * @returns {Promise<string>}
  */
 async function fetchText(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-  if (!response.ok) throw new Error(`GET ${url} answered ${String(response.status)}`);
-  return response.text();
+  return (await fetchOk(url)).text();
 }
 
 /**
@@ -160,35 +181,51 @@ async function loadHints() {
   if (dir !== undefined && dir !== "") {
     return parseJson(readFileSync(`${dir}/hints.json`, "utf8"));
   }
-  const pkg = asRecord(parseJson(readFileSync(rootPath("package.json"), "utf8")), "package.json");
-  const ref = asString(
-    asRecord(pkg["config"], "package.json config")["conformanceRef"],
-    "config.conformanceRef",
-  );
+  const ref = asString(pkg.config.conformanceRef, "config.conformanceRef");
   const url = `https://raw.githubusercontent.com/Hushscript/hushscript-sdk-conformance/${ref}/hints.json`;
   return parseJson(await fetchText(url));
 }
 
 /**
- * The spec's own bytes, so key order and formatting survive and the regen diff stays reviewable.
+ * Saves the spec's own bytes to `target`, so key order and formatting survive and the regen diff stays
+ * reviewable. A download is streamed into a private scratch directory first, so a failed one leaves
+ * `target` as it was.
  * @param {string} source
- * @returns {Promise<string>}
+ * @param {string} target
+ * @returns {Promise<void>}
  */
-function loadSpecText(source) {
-  if (/^https?:\/\//.test(source)) return fetchText(source);
-  return Promise.resolve(readFileSync(source, "utf8"));
+async function saveSpec(source, target) {
+  if (!/^https?:\/\//.test(source)) {
+    if (resolve(source) !== target) copyFileSync(source, target);
+    return;
+  }
+  const response = await fetchOk(source);
+  if (response.body === null) throw new Error(`GET ${source} answered without a body`);
+  const scratch = mkdtempSync(join(tmpdir(), "generate-"));
+  try {
+    const download = join(scratch, "openapi.json");
+    await pipeline(
+      Readable.fromWeb(/** @type {import("node:stream/web").ReadableStream} */ (response.body)),
+      createWriteStream(download, { flags: "wx" }),
+    );
+    copyFileSync(download, target);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
 }
 
 /** @param {string | undefined} source */
 export async function generate(source = DEFAULT_SPEC) {
-  const specText = await loadSpecText(source);
+  const specPath = rootPath("openapi.json");
+  await saveSpec(source, specPath);
+  const specText = readFileSync(specPath, "utf8");
+  if (!specText.endsWith("\n")) appendFileSync(specPath, "\n");
   const spec = parseJson(specText);
   const hints = await loadHints();
   const catalog = emitCatalog(spec);
   const scopes = emitScopes(spec);
   const hintsTable = emitHints(hints);
 
-  writeFileSync(rootPath("openapi.json"), specText.endsWith("\n") ? specText : `${specText}\n`);
   execFileSync(
     rootPath("node_modules/.bin/openapi-typescript"),
     ["openapi.json", "-o", "src/generated/schema.d.ts"],
