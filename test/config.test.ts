@@ -145,13 +145,11 @@ describe("baseUrl", () => {
     ).toBe("https://example.org");
   });
 
-  it("refuses a very long run of trailing slashes quickly, and strips none past the first", () => {
+  it("strips one trailing slash from a URL with a very long run of slashes in linear time", () => {
     const run = "/".repeat(200_000);
     const started = performance.now();
-    const error = failure(() =>
-      resolveConfig({ token: TOKEN, baseUrl: `https://example.org${run}` }, { env: NO_ENV }),
-    );
-    expect(error.message).toBe("baseUrl must not have a path, query or fragment.");
+    const { baseUrl } = resolveConfig({ token: TOKEN, baseUrl: `https:${run}a/` }, { env: NO_ENV });
+    expect(baseUrl).toBe(`https:${run}a`);
     expect(
       resolveConfig({ token: TOKEN, baseUrl: `http://127.0.0.1:4010/` }, { env: NO_ENV }).baseUrl,
     ).toBe("http://127.0.0.1:4010");
