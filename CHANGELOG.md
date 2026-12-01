@@ -5,12 +5,11 @@
 
 ### Bug Fixes
 
-* install typos from a hash-pinned requirements file ([b14bb6c](https://github.com/Hushscript/hushscript-sdk-typescript/commit/b14bb6cdf49df08b84146ae0aa7b2c5be1e84504))
-* open a created scratch directory, not the os temp dir, in the directory test ([5eb3df8](https://github.com/Hushscript/hushscript-sdk-typescript/commit/5eb3df8bf84e5a5e568505608fd9d9d1727836f0))
-* run examples in a private scratch directory and stream the sample download ([56ef4b0](https://github.com/Hushscript/hushscript-sdk-typescript/commit/56ef4b074ec2cb8bbd8bdd1f4eb8f26317236de7))
-* stream downloaded media into scratch files and copy them in tests ([af57d67](https://github.com/Hushscript/hushscript-sdk-typescript/commit/af57d67f88f84d4a4d1eb9c2f4daba894f2ae4f8))
-* stream the downloaded spec to disk and read the conformance ref by import ([05f3741](https://github.com/Hushscript/hushscript-sdk-typescript/commit/05f374123a8ed251842ae9872df6d4f146194605))
-* strip trailing slashes from baseUrl without a regex ([262e87b](https://github.com/Hushscript/hushscript-sdk-typescript/commit/262e87b521f3bfcf2b2df568823467d814bf4ce1))
+* strip trailing slashes from `baseUrl` in linear time, so a base URL with a long run of slashes no longer stalls client setup ([262e87b](https://github.com/Hushscript/hushscript-sdk-typescript/commit/262e87b521f3bfcf2b2df568823467d814bf4ce1))
+
+### Dependencies
+
+* `music-metadata` ^13.0.3 (was ^12.3.2)
 
 ## [1.2.1](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.0...v1.2.1) (2026-11-27)
 
