@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.2](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.1...v1.2.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* strip trailing slashes from `baseUrl` in linear time, so a base URL with a long run of slashes no longer stalls client setup ([262e87b](https://github.com/Hushscript/hushscript-sdk-typescript/commit/262e87b521f3bfcf2b2df568823467d814bf4ce1))
+
+### Dependencies
+
+* `music-metadata` ^13.0.3 (was ^12.3.2)
+
 ## [1.2.1](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.0...v1.2.1) (2026-11-27)
 
 
