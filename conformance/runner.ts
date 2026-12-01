@@ -3,9 +3,12 @@
 //
 // A scenario whose op (or `prior` op) has no mapping is reported as SKIP. The contract forbids
 // skipping, so CONFORMANCE_STRICT=1 (the default in `just conformance`) turns every skip into a failure.
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { createWriteStream } from "node:fs";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { inspect } from "node:util";
 import { Hushscript } from "../src/client.ts";
 import type { Clock } from "../src/clock.ts";
@@ -288,7 +291,8 @@ function fixtureFile(relative: string): Promise<string> {
       if (!response.ok)
         throw new Error(`fixture ${relative}: the mock answered ${String(response.status)}`);
       await mkdir(dirname(target), { recursive: true });
-      await writeFile(target, new Uint8Array(await response.arrayBuffer()));
+      if (response.body === null) throw new Error(`fixture ${relative}: the mock sent no body`);
+      await pipeline(Readable.fromWeb(response.body), createWriteStream(target, { flags: "wx" }));
       return target;
     })();
     downloaded.set(relative, found);

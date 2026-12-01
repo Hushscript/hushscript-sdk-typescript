@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { truncateSync } from "node:fs";
+import { copyFile, mkdtemp, truncate } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -31,7 +31,7 @@ import {
   networkError,
 } from "../helpers";
 import { apiError, driven, fakeApi, type Fake, type FakeConfig } from "./fakeapi";
-import { fixtureBytes } from "./fixtures";
+import { fixtureBytes, fixturePath } from "./fixtures";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -211,7 +211,7 @@ describe("transcribe", () => {
 
   it("reads a path, a Blob and a stream the same way", async () => {
     const path = join(await mkdtemp(join(tmpdir(), "hs-pipe-")), "a.mp3");
-    await writeFile(path, mp3);
+    await copyFile(await fixturePath("cbr-20s.mp3"), path);
     for (const input of [path, new Blob([mp3]), mp3]) {
       const { hs, clock, fake } = setup();
       await driven(hs.transcribe(input), clock);
@@ -1143,13 +1143,13 @@ describe("resume against the job's real state (spec 7.3)", () => {
   it("refuses a path that changed size while the job was read, before the replay", async () => {
     const held = heldParts();
     const path = join(await mkdtemp(join(tmpdir(), "hs-path-")), "a.mp3");
-    await writeFile(path, mp3);
+    await copyFile(await fixturePath("cbr-20s.mp3"), path);
     const { hs, clock, fake } = setup({
       hooks: {
         ...held.config.hooks,
         // Synchronous, so the manual clock does not run the request timeout while it writes.
         job: () => {
-          writeFileSync(path, mp3.subarray(0, 1000));
+          truncateSync(path, 1000);
           return undefined;
         },
       },
@@ -1629,8 +1629,9 @@ describe("a path input", () => {
     const directory = await scratch();
     const whole = join(directory, "whole.mp3");
     const short = join(directory, "short.mp3");
-    await writeFile(whole, mp3);
-    await writeFile(short, mp3.subarray(0, 1000));
+    await copyFile(await fixturePath("cbr-20s.mp3"), whole);
+    await copyFile(whole, short);
+    await truncate(short, 1000);
 
     const before = fake.calls.length;
     const mismatch = await failure(hs.resume(token, short));

@@ -145,6 +145,17 @@ describe("baseUrl", () => {
     ).toBe("https://example.org");
   });
 
+  it("strips one trailing slash from a URL with a very long run of slashes in linear time", () => {
+    const run = "/".repeat(200_000);
+    const started = performance.now();
+    const { baseUrl } = resolveConfig({ token: TOKEN, baseUrl: `https:${run}a/` }, { env: NO_ENV });
+    expect(baseUrl).toBe(`https:${run}a`);
+    expect(
+      resolveConfig({ token: TOKEN, baseUrl: `http://127.0.0.1:4010/` }, { env: NO_ENV }).baseUrl,
+    ).toBe("http://127.0.0.1:4010");
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
   it("reads HUSHSCRIPT_BASE_URL and lets the option win", () => {
     const env = { HUSHSCRIPT_BASE_URL: "https://env.example.org" };
     expect(resolveConfig({ token: TOKEN }, { env }).baseUrl).toBe("https://env.example.org");
