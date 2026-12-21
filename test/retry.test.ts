@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import spec from "../openapi.json" with { type: "json" };
 import {
@@ -46,8 +46,8 @@ describe("backoff (spec 7.2)", () => {
     expect(backoffMs(3, () => 0.5)).toBe(2000);
   });
 
-  it("never leaves [0, ceiling]", () => {
-    fc.assert(
+  it("never leaves [0, ceiling]", async () => {
+    await fc.assert(
       fc.property(fc.nat(40), fc.double({ min: 0, max: 1, noNaN: true }), (attempt, r) => {
         const ms = backoffMs(attempt, () => r);
         expect(ms).toBeGreaterThanOrEqual(0);
