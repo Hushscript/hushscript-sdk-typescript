@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.3](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.2...v1.2.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump music-metadata to 13.6.3 ([787e187](https://github.com/Hushscript/hushscript-sdk-typescript/commit/787e187b2e47c1655efe959998e0fd5ae30ca5ce))
+
 ## [1.2.2](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.1...v1.2.2) (2026-12-01)
 
 
