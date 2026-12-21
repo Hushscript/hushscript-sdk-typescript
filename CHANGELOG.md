@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.4](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.3...v1.2.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* treat a single counted mpeg frame as an unreadable duration ([9d964bd](https://github.com/Hushscript/hushscript-sdk-typescript/commit/9d964bda877a402118da34ca87a91d2d483e4465))
+
 ## [1.2.3](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.2...v1.2.3) (2026-12-21)
 
 
