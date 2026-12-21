@@ -7,6 +7,7 @@ import type { Source } from "./source.ts";
 const ID3_HEADER_BYTES = 10;
 const MAX_ID3_TAGS = 4;
 const FRAME_SCAN_BYTES = 4096;
+const MAX_FRAME_SAMPLES = 1152;
 const OPUS_SAMPLE_RATE = 48_000;
 const OPUS_HEAD_BYTES = 512;
 const OPUS_PRE_SKIP_AT = 10;
@@ -156,13 +157,15 @@ export async function probeDuration(source: Source, signal?: AbortSignal): Promi
   let duration: number;
   try {
     let meta = await parse(source, false, signal);
-    if (
-      (meta.format.container === "MPEG" && !(await hasDurationHeader(source, signal))) ||
-      meta.format.duration === undefined
-    ) {
+    const countsFrames =
+      meta.format.container === "MPEG" && !(await hasDurationHeader(source, signal));
+    if (countsFrames || meta.format.duration === undefined) {
       meta = await parse(source, true, signal);
     }
     duration = meta.format.duration ?? NaN;
+    // One counted frame is a stray sync word, not audio; a Xing header the scan missed leaves the count unset.
+    const samples = meta.format.numberOfSamples;
+    if (countsFrames && samples !== undefined && samples <= MAX_FRAME_SAMPLES) duration = NaN;
     // Stryker disable next-line StringLiteral: no placeholder codec name contains "opus"
     if (/opus/i.test(meta.format.codec ?? "")) duration += await opusPreSkipSeconds(source, signal);
   } catch (error) {

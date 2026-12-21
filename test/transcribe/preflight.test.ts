@@ -150,8 +150,7 @@ describe("preflight", () => {
   it("refuses unreadable duration unless durationSeconds is given", async () => {
     const { hs, clock } = client();
     const fake = fakeApi();
-    const noise = new Uint8Array(3000);
-    noise.set([0x49, 0x44, 0x33, 0x04]);
+    const noise = Uint8Array.from([0xff, 0xfb, 0x90, 0x00, ...new Uint8Array(3000)]);
     const error = await refusal(hs.transcribe(noise));
     expect(error).toBeInstanceOf(UnsupportedMediaError);
     expect(error).toMatchObject({ code: "duration_unreadable", status: null });
