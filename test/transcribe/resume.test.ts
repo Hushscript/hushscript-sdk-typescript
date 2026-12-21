@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { ConfigurationError, ResumeMismatchError } from "../../src/errors";
 import {
@@ -19,8 +19,8 @@ const state = {
 const encoded = (body: unknown): string => Buffer.from(JSON.stringify(body)).toString("base64url");
 
 describe("resume token", () => {
-  it("round-trips for arbitrary valid inputs", () => {
-    fc.assert(
+  it("round-trips for arbitrary valid inputs", async () => {
+    await fc.assert(
       fc.property(
         // "." and ".." are not path segments, so a job id can never be either.
         fc.string({ minLength: 1 }).filter((id) => id !== "." && id !== ".."),

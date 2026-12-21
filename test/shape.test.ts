@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Hushscript } from "../src/client";
 import { ApiError, HushscriptError, OutcomeUnknownError, UploadError } from "../src/errors";
@@ -697,7 +697,7 @@ describe("every body the friendly layer maps", () => {
   it("raises nothing but SDK errors for a random JSON object, whichever call reads it", async () => {
     await isolatingSecrets(() =>
       fc.assert(
-        fc.asyncProperty(fc.constantFrom(...CASES), fc.jsonValue(), async (testCase, body) => {
+        fc.property(fc.constantFrom(...CASES), fc.jsonValue(), async (testCase, body) => {
           const error = await outcome(testCase, { status: 200, body });
           if (error !== null) expect(error).toBeInstanceOf(HushscriptError);
         }),
@@ -716,7 +716,7 @@ describe("every body the friendly layer maps", () => {
     );
     await isolatingSecrets(() =>
       fc.assert(
-        fc.asyncProperty(mutated, async ({ testCase, body }) => {
+        fc.property(mutated, async ({ testCase, body }) => {
           const error = await outcome(testCase, { status: 200, body });
           if (error !== null) expect(error).toBeInstanceOf(HushscriptError);
         }),

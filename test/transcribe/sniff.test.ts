@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { sniff } from "../../src/transcribe/sniff";
 import { durations, fixtureBytes } from "./fixtures";
@@ -6,8 +6,8 @@ import { durations, fixtureBytes } from "./fixtures";
 const ascii = (text: string): number[] => Array.from(text, (c) => c.charCodeAt(0));
 
 describe("sniff", () => {
-  it("never throws, whatever the bytes", () => {
-    fc.assert(
+  it("never throws, whatever the bytes", async () => {
+    await fc.assert(
       fc.property(fc.uint8Array({ maxLength: 64 }), (bytes) => {
         const kind = sniff(bytes);
         expect([null, "mp3", "isobmff", "wav", "flac", "ogg"]).toContain(kind);

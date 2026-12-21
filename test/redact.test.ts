@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { REDACTED, redact, redactCause, redactValue, registerSecret } from "../src/redact";
 import { TOKEN } from "./helpers";
@@ -99,9 +99,9 @@ describe("redact", () => {
     expect(redactCause(undefined)).toBeUndefined();
   });
 
-  it("never lets a token-shaped string through, wherever it sits", () => {
+  it("never lets a token-shaped string through, wherever it sits", async () => {
     const hex = fc.stringMatching(/^[0-9a-f]{1,70}$/);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.nat(99),
         fc.stringMatching(/^[a-z]{1,8}$/),

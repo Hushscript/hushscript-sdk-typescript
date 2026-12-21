@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 const root = resolve(process.argv[2] ?? "node_modules");
 /** @type {[string, string][]} */
 const versions = [
-  ["@stryker-mutator/vitest-runner", "10.1.1"],
+  ["@stryker-mutator/vitest-runner", "10.2.0"],
   ["vitest", "5.1.2"],
 ];
 for (const [name, version] of versions) {
@@ -60,4 +60,4 @@ const pending = patches.map(([file, expectedHash, replacements]) => {
 for (const { path, patched, changed } of pending) {
   if (changed) writeFileSync(path, patched);
 }
-console.log("Pinned Stryker 10.1.1 / Vitest 5.1.2 selection patch verified");
+console.log("Pinned Stryker 10.2.0 / Vitest 5.1.2 selection patch verified");
