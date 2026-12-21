@@ -1,6 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { TRANSCRIPTS, goldens, renderGolden } from "../conformance/goldens";
 import { MAX_CHARS_PER_LINE, MAX_CUE_MS, segmentCaptions } from "../src/format/captions";
@@ -313,8 +313,8 @@ describe("caption segmentation", () => {
       });
     });
 
-  it("never ends a cue before it starts, keeps cues in order and caps each at 7 s", () => {
-    fc.assert(
+  it("never ends a cue before it starts, keeps cues in order and caps each at 7 s", async () => {
+    await fc.assert(
       fc.property(utterances, (input) => {
         const cues = segmentCaptions(input);
         let previousStart = 0;
@@ -328,8 +328,8 @@ describe("caption segmentation", () => {
     );
   });
 
-  it("wraps to lines of at most 42 characters unless a line is one overlong word, two lines to a cue", () => {
-    fc.assert(
+  it("wraps to lines of at most 42 characters unless a line is one overlong word, two lines to a cue", async () => {
+    await fc.assert(
       fc.property(utterances, (input) => {
         for (const cue of segmentCaptions(input)) {
           const lines = cue.text === "" ? [] : cue.text.split("\n");
@@ -342,8 +342,8 @@ describe("caption segmentation", () => {
     );
   });
 
-  it("keeps every word of an utterance and ends its last cue at its end, or 7 s after its start", () => {
-    fc.assert(
+  it("keeps every word of an utterance and ends its last cue at its end, or 7 s after its start", async () => {
+    await fc.assert(
       fc.property(utterances, (input) => {
         for (const u of input) {
           const cues = segmentCaptions([u]);

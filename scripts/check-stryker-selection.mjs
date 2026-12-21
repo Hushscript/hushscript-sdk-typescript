@@ -47,7 +47,7 @@ function checkPatchStates() {
   mkdirSync(dist, { recursive: true });
   mkdirSync(join(fixture, "vitest"));
   const runnerPackage = join(runnerRoot, "package.json");
-  writeFileSync(runnerPackage, '{"version":"10.1.1"}');
+  writeFileSync(runnerPackage, '{"version":"10.2.0"}');
   writeFileSync(join(fixture, "vitest/package.json"), '{"version":"5.1.2"}');
   const files = ["vitest-test-runner.js"];
   const patched = files.map((file) =>
@@ -113,8 +113,8 @@ function checkPatchStates() {
   assert.deepEqual(snapshot(), beforeIdempotence);
   seed(original);
   writeFileSync(runnerPackage, '{"version":"10.1.0"}');
-  rejectWithoutWrites(/Expected @stryker-mutator\/vitest-runner@10\.1\.1/);
-  writeFileSync(runnerPackage, '{"version":"10.1.1"}');
+  rejectWithoutWrites(/Expected @stryker-mutator\/vitest-runner@10\.2\.0/);
+  writeFileSync(runnerPackage, '{"version":"10.2.0"}');
   writeFileSync(join(fixture, "vitest/package.json"), '{"version":"5.0.4"}');
   rejectWithoutWrites(/Expected vitest@5\.1\.2/);
   writeFileSync(join(fixture, "vitest/package.json"), '{"version":"5.1.2"}');

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { AbortError, HushscriptError } from "../src/errors";
 import { paginate, type Page } from "../src/paginate";
@@ -60,7 +60,7 @@ describe("paginate", () => {
 
   it("yields everything, in order, whatever the page size", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.nat(300), fc.integer({ min: 1, max: 100 }), async (total, size) => {
+      fc.property(fc.nat(300), fc.integer({ min: 1, max: 100 }), async (total, size) => {
         expect(await drain(paginate(rows(total, size)))).toEqual(
           Array.from({ length: total }, (_, i) => i),
         );

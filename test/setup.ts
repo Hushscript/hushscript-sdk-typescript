@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { stall } from "./helpers";
 
 // The promotion-PR workflow multiplies every property's iteration count (FC_RUNS_FACTOR=10).
