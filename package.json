@@ -41,7 +41,7 @@
     "conformance": "node --disable-warning=ExperimentalWarning conformance/runner.ts"
   },
   "dependencies": {
-    "music-metadata": "^13.0.3",
+    "music-metadata": "^13.6.3",
     "openapi-fetch": "^0.17.0"
   },
   "devDependencies": {
