@@ -463,11 +463,16 @@ describe("probe parser boundary contracts", () => {
     const frame = new Uint8Array(200);
     frame.set([0xff, version, 0x90, channel]);
     frame.set(new TextEncoder().encode(tag), offset);
-    const parse = vi
-      .spyOn(metadata, "parseBlob")
-      .mockImplementation((_blob, options) =>
-        Promise.resolve(parsed({ container: "MPEG", duration: options?.duration ? 29 : 17 })),
-      );
+    const parse = vi.spyOn(metadata, "parseBlob").mockImplementation((_blob, options) =>
+      Promise.resolve(
+        parsed({
+          container: "MPEG",
+          ...(options?.duration
+            ? { duration: 29, numberOfSamples: 29 * 44_100 }
+            : { duration: 17 }),
+        }),
+      ),
+    );
     expect(await probeDuration(await openSource(frame))).toBe(17);
     expect(parse).toHaveBeenCalledTimes(1);
   });
@@ -475,13 +480,40 @@ describe("probe parser boundary contracts", () => {
   it("counts the frames of an MPEG frame with no Xing, Info or VBRI tag", async () => {
     const frame = new Uint8Array(200);
     frame.set([0xff, 0xfb, 0x90, 0]);
-    const parse = vi
-      .spyOn(metadata, "parseBlob")
-      .mockImplementation((_blob, options) =>
-        Promise.resolve(parsed({ container: "MPEG", duration: options?.duration ? 29 : 17 })),
-      );
+    const parse = vi.spyOn(metadata, "parseBlob").mockImplementation((_blob, options) =>
+      Promise.resolve(
+        parsed({
+          container: "MPEG",
+          ...(options?.duration
+            ? { duration: 29, numberOfSamples: 29 * 44_100 }
+            : { duration: 17 }),
+        }),
+      ),
+    );
     expect(await probeDuration(await openSource(frame))).toBe(29);
     expect(parse).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    [1152, null],
+    [1153, 0.026],
+    [undefined, 0.026],
+  ])("refuses a counted duration of one frame or less: %s samples", async (samples, expected) => {
+    const frame = new Uint8Array(200);
+    frame.set([0xff, 0xfb, 0x90, 0]);
+    vi.spyOn(metadata, "parseBlob").mockResolvedValue(
+      parsed({
+        container: "MPEG",
+        duration: 0.026,
+        ...(samples === undefined ? {} : { numberOfSamples: samples }),
+      }),
+    );
+    const probe = probeDuration(await openSource(frame));
+    if (expected === null) {
+      await expect(probe).rejects.toMatchObject({ code: "duration_unreadable" });
+    } else {
+      expect(await probe).toBe(expected);
+    }
   });
 
   it.each([
@@ -531,11 +563,16 @@ describe("probe parser boundary contracts", () => {
       head: () => Promise.resolve(header),
       close: () => Promise.resolve(),
     };
-    const parse = vi
-      .spyOn(metadata, "parseBlob")
-      .mockImplementation((_blob, options) =>
-        Promise.resolve(parsed({ container: "MPEG", duration: options?.duration ? 29 : 17 })),
-      );
+    const parse = vi.spyOn(metadata, "parseBlob").mockImplementation((_blob, options) =>
+      Promise.resolve(
+        parsed({
+          container: "MPEG",
+          ...(options?.duration
+            ? { duration: 29, numberOfSamples: 29 * 44_100 }
+            : { duration: 17 }),
+        }),
+      ),
+    );
     expect(await probeDuration(source)).toBe(17);
     expect(read.mock.calls.map(([offset]) => offset)).toEqual([0, next, frameAt, frameAt]);
     expect(parse).toHaveBeenCalledTimes(1);
@@ -555,11 +592,16 @@ describe("probe parser boundary contracts", () => {
       head: () => Promise.resolve(header),
       close: () => Promise.resolve(),
     };
-    const parse = vi
-      .spyOn(metadata, "parseBlob")
-      .mockImplementation((_blob, options) =>
-        Promise.resolve(parsed({ container: "MPEG", duration: options?.duration ? 29 : 17 })),
-      );
+    const parse = vi.spyOn(metadata, "parseBlob").mockImplementation((_blob, options) =>
+      Promise.resolve(
+        parsed({
+          container: "MPEG",
+          ...(options?.duration
+            ? { duration: 29, numberOfSamples: 29 * 44_100 }
+            : { duration: 17 }),
+        }),
+      ),
+    );
     expect(await probeDuration(source)).toBe(29);
     expect(parse).toHaveBeenCalledTimes(2);
     expect(read.mock.calls.map(([offset, length]) => [offset, length])).toEqual([
@@ -583,11 +625,16 @@ describe("probe parser boundary contracts", () => {
       head: () => Promise.resolve(header),
       close: () => Promise.resolve(),
     };
-    const parse = vi
-      .spyOn(metadata, "parseBlob")
-      .mockImplementation((_blob, options) =>
-        Promise.resolve(parsed({ container: "MPEG", duration: options?.duration ? 29 : 17 })),
-      );
+    const parse = vi.spyOn(metadata, "parseBlob").mockImplementation((_blob, options) =>
+      Promise.resolve(
+        parsed({
+          container: "MPEG",
+          ...(options?.duration
+            ? { duration: 29, numberOfSamples: 29 * 44_100 }
+            : { duration: 17 }),
+        }),
+      ),
+    );
     expect(await probeDuration(source)).toBe(29);
     expect(read).toHaveBeenNthCalledWith(1, 0, 10, undefined);
     expect(read).toHaveBeenNthCalledWith(2, 0, 4096, undefined);
