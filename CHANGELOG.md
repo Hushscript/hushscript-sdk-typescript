@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.5](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.4...v1.2.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* split subtitles between words in chinese, japanese, thai, lao, khmer, burmese and tibetan, and caption slow speech to its end ([f5ec819](https://github.com/Hushscript/hushscript-sdk-typescript/commit/f5ec819eba6466a45bce3dfe283db9268df18e31))
+
 ## [1.2.4](https://github.com/Hushscript/hushscript-sdk-typescript/compare/v1.2.3...v1.2.4) (2026-12-21)
 
 
