@@ -1,4 +1,5 @@
 import type { Utterance } from "../transcript.ts";
+import { joinUtterances } from "./captionLines.ts";
 import { msToClock } from "./time.ts";
 
 export interface TextFormatOptions {
@@ -22,7 +23,7 @@ function blocksOf(utterances: readonly Utterance[], merge: boolean): Block[] {
   for (const u of utterances) {
     const last = blocks.at(-1);
     if (merge && last?.speaker === u.speaker) {
-      last.text += ` ${u.text}`;
+      last.text = joinUtterances(last.text, u.text);
     } else {
       blocks.push({
         speaker: u.speaker,

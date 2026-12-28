@@ -11,6 +11,7 @@ export const TRANSCRIPTS = [
   "one-speaker",
   "over-hour",
   "translated",
+  "unspaced-scripts",
 ] as const;
 
 // Only this transcript has translation and cleaned goldens, named `<name>.<variant>.<language>.<ext>`.
