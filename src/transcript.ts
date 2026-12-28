@@ -29,7 +29,7 @@ export interface LanguageOptions {
 }
 
 export interface CaptionOptions extends LanguageOptions {
-  /** Readable cues of at most 2 lines of 42 characters (default true); false gives one cue per utterance. */
+  /** Readable cues of at most 2 lines, 42 characters each (16 for Chinese, Japanese and Korean, 35 for Thai) (default true); false gives one cue per utterance. */
   captions?: boolean | undefined;
 }
 

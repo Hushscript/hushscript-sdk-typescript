@@ -217,7 +217,9 @@ await writeFile("meeting.txt", transcript.toText({ timestamps: true }));
 ```
 
 The output is byte for byte what the Hushscript app exports. `toSRT` and `toVTT` wrap lines into
-caption cues by default; pass `captions: false` for one cue per utterance.
+caption cues by default; pass `captions: false` for one cue per utterance. Text without spaces between
+words (Chinese, Japanese, Thai and others) wraps at word or phrase breaks, with a line length for its
+script.
 
 ## Agents: sign up without a human account
 

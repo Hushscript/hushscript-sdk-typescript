@@ -3,7 +3,7 @@ import { join } from "node:path";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { TRANSCRIPTS, goldens, renderGolden } from "../conformance/goldens";
-import { MAX_CHARS_PER_LINE, MAX_CUE_MS, segmentCaptions } from "../src/format/captions";
+import { MAX_CUE_MS, segmentCaptions } from "../src/format/captions";
 import type { components } from "../src/generated/schema";
 import { Transcript, type Utterance } from "../src/transcript";
 import { BASE } from "./helpers";
@@ -335,7 +335,7 @@ describe("caption segmentation", () => {
           const lines = cue.text === "" ? [] : cue.text.split("\n");
           expect(lines.length).toBeLessThanOrEqual(2);
           for (const line of lines) {
-            if (line.length > MAX_CHARS_PER_LINE) expect(line).not.toContain(" ");
+            if (line.length > 42) expect(line).not.toContain(" ");
           }
         }
       }),

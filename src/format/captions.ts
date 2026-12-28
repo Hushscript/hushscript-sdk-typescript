@@ -1,4 +1,5 @@
 import type { Utterance } from "../transcript.ts";
+import { wrapIntoCues } from "./captionLines.ts";
 
 /** One subtitle cue; `speaker` is the raw label and `speakerName` its display form. */
 export interface Cue {
@@ -9,39 +10,8 @@ export interface Cue {
   text: string;
 }
 
-export const MAX_CHARS_PER_LINE = 42;
 const MAX_LINES = 2;
 export const MAX_CUE_MS = 7000;
-
-/** Word-wraps `text` into cues of at most `maxLines` lines of `maxChars`; an overlong word keeps its own line. */
-function wrapIntoCues(text: string, maxChars: number, maxLines: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [""];
-  const cues: string[] = [];
-  let lines: string[] = [];
-  let line = "";
-  const flushLine = (): void => {
-    if (line !== "") lines.push(line);
-    line = "";
-  };
-  const flushCue = (): void => {
-    flushLine();
-    if (lines.length > 0) cues.push(lines.join("\n"));
-    lines = [];
-  };
-  for (const word of words) {
-    const candidate = line === "" ? word : `${line} ${word}`;
-    if (candidate.length <= maxChars) {
-      line = candidate;
-    } else {
-      flushLine();
-      if (lines.length >= maxLines) flushCue();
-      line = word;
-    }
-  }
-  flushCue();
-  return cues.length > 0 ? cues : [""];
-}
 
 /** One cue per utterance (`captions: false`). */
 export function utteranceCues(utterances: readonly Utterance[]): Cue[] {
@@ -55,7 +25,7 @@ export function utteranceCues(utterances: readonly Utterance[]): Cue[] {
 }
 
 /**
- * Re-slices utterances into readable cues: lines of at most 42 characters, two lines to a
+ * Re-slices utterances into readable cues: lines wrapped for the text's script, two lines to a
  * cue, the utterance span split by character share, and every cue, the last of an utterance
  * included, capped at 7000 ms (R38: the last cue ends at its utterance's end only when that is within the cap).
  */
@@ -63,8 +33,8 @@ export function segmentCaptions(utterances: readonly Utterance[]): Cue[] {
   const textChars = (cue: string): number => cue.replaceAll("\n", " ").length;
   const out: Cue[] = [];
   for (const u of utterances) {
-    const chunks = wrapIntoCues(u.text, MAX_CHARS_PER_LINE, MAX_LINES);
     const span = Math.max(0, u.endMs - u.startMs);
+    const chunks = wrapIntoCues(u.text, span, { maxLines: MAX_LINES, maxCueMs: MAX_CUE_MS });
     const totalChars = chunks.reduce((sum, chunk) => sum + textChars(chunk), 0) || 1;
     let accChars = 0;
     chunks.forEach((text, index) => {
